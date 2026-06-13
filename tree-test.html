@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>你是一棵什么树？——女性成长心理测试</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Noto Sans SC", sans-serif;
+    background: #f5f0eb;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+  .container {
+    max-width: 600px;
+    width: 100%;
+    background: #fff;
+    border-radius: 24px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.08);
+    overflow: hidden;
+    position: relative;
+  }
+  .header {
+    background: linear-gradient(135deg, #3a5a40, #588157);
+    padding: 48px 32px 40px;
+    text-align: center;
+    color: #fff;
+  }
+  .header h1 {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  .header .subtitle {
+    font-size: 14px;
+    opacity: 0.85;
+    line-height: 1.6;
+  }
+  .header .tree-icon { font-size: 48px; margin-bottom: 12px; display: block; }
+  .progress-bar {
+    height: 4px;
+    background: #e8e0d8;
+    width: 100%;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #3a5a40, #a3b18a);
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+  .progress-text {
+    text-align: right;
+    font-size: 12px;
+    color: #8a7e72;
+    padding: 6px 24px 0;
+  }
+  .content {
+    padding: 32px 28px;
+  }
+  .start-screen { text-align: center; }
+  .start-screen .desc {
+    font-size: 15px;
+    line-height: 1.8;
+    color: #4a3f35;
+    margin-bottom: 24px;
+  }
+  .start-screen .highlight {
+    background: #f0ebe4;
+    padding: 16px 20px;
+    border-radius: 12px;
+    font-size: 14px;
+    color: #3a5a40;
+    margin-bottom: 28px;
+    line-height: 1.7;
+  }
+  .question-screen { display: none; }
+  .question-screen.active { display: block; }
+  .question-number {
+    font-size: 12px;
+    color: #8a7e72;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .question-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #2d2a24;
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    background: #f8f5f0;
+    border: 1.5px solid #e8e0d8;
+    border-radius: 12px;
+    padding: 14px 18px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 14px;
+    color: #2d2a24;
+    line-height: 1.5;
+    text-align: left;
+  }
+  .option:hover { background: #f0ebe4; border-color: #a3b18a; }
+  .option.selected { background: #e8f0e4; border-color: #588157; }
+  .result-screen { display: none; text-align: center; }
+  .result-screen.active { display: block; }
+  .result-tree-icon { font-size: 64px; margin-bottom: 8px; display: block; }
+  .result-name {
+    font-size: 26px;
+    font-weight: 700;
+    color: #2d2a24;
+    margin-bottom: 4px;
+  }
+  .result-sub {
+    font-size: 14px;
+    color: #8a7e72;
+    margin-bottom: 20px;
+  }
+  .result-card {
+    background: #f8f5f0;
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 16px;
+    text-align: left;
+  }
+  .result-card .label {
+    font-size: 12px;
+    color: #8a7e72;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .result-card p {
+    font-size: 14px;
+    line-height: 1.8;
+    color: #4a3f35;
+  }
+  .result-tag {
+    display: inline-block;
+    background: #e8f0e4;
+    color: #3a5a40;
+    font-size: 13px;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin: 4px 3px;
+  }
+  .btn {
+    display: inline-block;
+    padding: 12px 36px;
+    border-radius: 30px;
+    border: none;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .btn-primary {
+    background: #3a5a40;
+    color: #fff;
+  }
+  .btn-primary:hover { background: #2d4a33; transform: translateY(-1px); }
+  .btn-secondary {
+    background: #f0ebe4;
+    color: #3a5a40;
+  }
+  .btn-secondary:hover { background: #e8e0d8; }
+  .btn-restart {
+    background: transparent;
+    color: #8a7e72;
+    font-size: 13px;
+    margin-top: 12px;
+  }
+  .btn-restart:hover { color: #4a3f35; }
+  .btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+  .footer {
+    text-align: center;
+    padding: 16px 28px 24px;
+    font-size: 12px;
+    color: #b8ada2;
+    border-top: 1px solid #f0ebe4;
+  }
+  @media (max-width: 480px) {
+    .header { padding: 36px 20px 28px; }
+    .header h1 { font-size: 22px; }
+    .content { padding: 24px 18px; }
+    .question-title { font-size: 16px; }
+    .result-tree-icon { font-size: 48px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container" id="app">
+
+  <div class="header">
+    <span class="tree-icon">🌳</span>
+    <h1>你是一棵什么树？</h1>
+    <div class="subtitle">女人不只是花 · 每个她都像一棵树<br>有根、有骨、有属于自己的生长节奏</div>
+  </div>
+
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-text" id="progressText">0 / 7</div>
+
+  <div class="content">
+
+    <div class="start-screen" id="startScreen">
+      <div class="desc">
+        从小到大，我们被比作各种各样的花——<br>
+        但花会凋谢，树却一年又一年地生长。<br><br>
+        你的性格、你的经历、你内心真正的力量，<br>
+        更像哪一种树？
+      </div>
+      <div class="highlight">
+        🌱 7道题 · 找到你内心那棵树
+      </div>
+      <button class="btn btn-primary" onclick="startQuiz()">开始测试</button>
+    </div>
+
+    <div id="questionContainer"></div>
+
+    <div class="result-screen" id="resultScreen">
+      <span class="result-tree-icon" id="resultIcon">🌲</span>
+      <div class="result-name" id="resultName"></div>
+      <div class="result-sub" id="resultSub"></div>
+      <div id="resultTags"></div>
+      <div class="result-card" id="resultDesc"></div>
+      <div class="result-card" id="resultMessage"></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="shareResult()">📋 复制结果分享</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-restart" onclick="restartQuiz()">重新测试</button>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer">用心理学重新认识自己 · 发展与教育心理学视角</div>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "周末的午后，你更愿意做哪件事？",
+    options: [
+      { text: "一个人去公园或山林里散步，闻闻树叶的味道", scores: { camphor: 2, lemOneucalyptus: 2, magnolia: 0, goldenrain: 0, flamboyant: 0, banyan: 0, kapok: 0 } },
+      { text: "约上三五好友，热热闹闹地聚在一起", scores: { banyan: 2, kapok: 1, camphor: 0, magnolia: 0, goldenrain: 0, flamboyant: 0, lemOneucalyptus: 0 } },
+      { text: "在家安安静静看书、听音乐、做点手工", scores: { magnolia: 2, goldenrain: 1, lemOneucalyptus: 1, camphor: 0, flamboyant: 0, banyan: 0, kapok: 0 } },
+      { text: "去户外做点新鲜事——徒步、爬山、骑行", scores: { flamboyant: 2, kapok: 1, lemOneucalyptus: 1, camphor: 0, magnolia: 0, goldenrain: 0, banyan: 0 } }
+    ]
+  },
+  {
+    q: "遇到困难或压力时，你的第一反应是？",
+    options: [
+      { text: "自己找个角落消化，不想让别人担心", scores: { lemOneucalyptus: 2, camphor: 1, magnolia: 1, goldenrain: 0, flamboyant: 0, banyan: 0, kapok: 0 } },
+      { text: "马上找信任的人说出来，聊聊就好了", scores: { banyan: 2, flamboyant: 1, kapok: 1, camphor: 0, magnolia: 0, goldenrain: 0, lemOneucalyptus: 0 } },
+      { text: "先冷静分析，想清楚再行动", scores: { camphor: 2, goldenrain: 1, magnolia: 1, lemOneucalyptus: 0, flamboyant: 0, banyan: 0, kapok: 0 } },
+      { text: "直接面对，解决它再说其他的", scores: { kapok: 2, flamboyant: 1, lemOneucalyptus: 1, camphor: 0, magnolia: 0, goldenrain: 0, banyan: 0 } }
+    ]
+  },
+  {
+    q: "你更认同下面哪句话？",
+    options: [
+      { text: "我不需要很多人懂我，懂的人自然会留下", scores: { lemOneucalyptus: 2, goldenrain: 1, camphor: 0, magnolia: 0, flamboyant: 0, banyan: 0, kapok: 0 } },
+      { text: "身边的人过得好，我就开心", scores: { banyan: 2, camphor: 1, magnolia: 0, goldenrain: 0, flamboyant: 0, lemOneucalyptus: 0, kapok: 0 } },
+      { text: "从容地面对一切变化，不慌张", scores: { magnolia: 2, camphor: 1, goldenrain: 1, lemOneucalyptus: 0, flamboyant: 0, banyan: 0, kapok: 0 } },
+      { text: "该绽放的时候就要热烈地绽放", scores: { kapok: 2, flamboyant: 1, lemOneucalyptus: 0, camphor: 0, magnolia: 0, goldenrain: 0, banyan: 0 } }
+    ]
+  },
+  {
+    q: "你觉得自己最像哪一种生长状态？",
+    options: [
+      { text: "四季常青，稳定而持久——不论季节怎么变，我还是我", scores: { camphor: 2, magnolia: 1, banyan: 0, goldenrain: 0, flamboyant: 0, lemOneucalyptus: 0, kapok: 0 } },
+      { text: "独自生长在旷野——自由但有点孤独", scores: { lemOneucalyptus: 2, goldenrain: 1, flamboyant: 0, camphor: 0, magnolia: 0, banyan: 0, kapok: 0 } },
+      { text: "根扎得很深，很多人依靠我，我也需要他们", scores: { banyan: 2, camphor: 1, kapok: 0, magnolia: 0, goldenrain: 0, flamboyant: 0, lemOneucalyptus: 0 } },
+      { text: "先开花后长叶——不等准备好就敢绽放", scores: { flamboyant: 2, kapok: 1, lemOneucalyptus: 0, camphor: 0, magnolia: 0, goldenrain: 0, banyan: 0 } }
+    ]
+  },
+  {
+    q: "成长过程中，你听到最多的评价是什么？",
+    options: [
+      { text: "你很可靠，有你在就很安心", scores: { camphor: 2, banyan: 1, magnolia: 0, goldenrain: 0, flamboyant: 0, lemOneucalyptus: 0, kapok: 0 } },
+      { text: "你很有自己的想法，不太合群", scores: { lemOneucalyptus: 2, goldenrain: 1, camphor: 0, magnolia: 0, flamboyant: 0, banyan: 0, kapok: 0 } },
+      { text: "你看起来温柔沉静，其实内心很有力量", scores: { magnolia: 2, camphor: 1, goldenrain: 1, lemOneucalyptus: 0, flamboyant: 0, banyan: 0, kapok: 0 } },
+      { text: "你有种不服输的劲儿，像一团火", scores: { flamboyant: 2, kapok: 1, lemOneucalyptus: 0, camphor: 0, magnolia: 0, goldenrain: 0, banyan: 0 } }
+    ]
+  },
+  {
+    q: "你理想中的生活状态是？",
+    options: [
+      { text: "按照自己的节奏活，不被任何人定义", scores: { lemOneucalyptus: 2, goldenrain: 1, kapok: 0, camphor: 0, magnolia: 0, flamboyant: 0, banyan: 0 } },
+      { text: "身边有爱的人，彼此支撑，一起成长", scores: { banyan: 2, camphor: 1, flamboyant: 0, magnolia: 0, goldenrain: 0, lemOneucalyptus: 0, kapok: 0 } },
+      { text: "从容、优雅、有自己的节奏", scores: { magnolia: 2, goldenrain: 1, camphor: 1, lemOneucalyptus: 0, flamboyant: 0, banyan: 0, kapok: 0 } },
+      { text: "热烈地活过，留下属于自己的印记", scores: { kapok: 2, flamboyant: 1, lemOneucalyptus: 0, camphor: 0, magnolia: 0, goldenrain: 0, banyan: 0 } }
+    ]
+  },
+  {
+    q: "别人一般怎么形容你的性格？",
+    options: [
+      { text: "低调稳重，但关键时刻靠得住", scores: { camphor: 2, magnolia: 1, banyan: 1, goldenrain: 0, flamboyant: 0, lemOneucalyptus: 0, kapok: 0 } },
+      { text: "有气质，安安静静地发光", scores: { magnolia: 2, camphor: 1, goldenrain: 1, lemOneucalyptus: 0, flamboyant: 0, banyan: 0, kapok: 0 } },
+      { text: "独特、神秘，有自己的气味", scores: { lemOneucalyptus: 2, goldenrain: 1, flamboyant: 0, camphor: 0, magnolia: 0, banyan: 0, kapok: 0 } },
+      { text: "开朗热烈，有感染力", scores: { flamboyant: 2, kapok: 1, banyan: 1, camphor: 0, magnolia: 0, goldenrain: 0, lemOneucalyptus: 0 } }
+    ]
+  }
+];
+
+const trees = {
+  camphor: {
+    name: "香樟树",
+    icon: "🌲",
+    sub: "沉稳可靠 · 默默守护",
+    tags: ["低调稳重", "有担当", "让人安心", "从不张扬", "靠得住"],
+    desc: "你像一棵香樟树。你不争不抢，不喧哗，但谁都无法忽视你的存在。平日里你可能不是最引人注目的那个，但身边的人都知道——有你在就很安心。香樟四季常青，你也一样——不论外界怎么变，你始终稳定、坚定、有自己的内核。你不轻易改变自己，但也不是固执，而是你很清楚自己是谁。",
+    message: "这个时代总在鼓吹「要耀眼、要出彩」，但你用你的方式证明了——真正重要的，是让别人在你身边的时候，可以放心地说一句「没事，有她在」。"
+  },
+  magnolia: {
+    name: "广玉兰",
+    icon: "🤍",
+    sub: "优雅从容 · 自有风骨",
+    tags: ["有气质", "从容淡定", "精神世界丰富", "不慌不忙", "沉稳大方"],
+    desc: "你像一棵广玉兰。你不追逐喧嚣，不羡慕浮华，你有自己的精神世界，并且把这个世界打理得很好。你身上有一种温润而坚定的气质——不是那种咄咄逼人的光芒，而是一种安静却无法被忽视的存在感。就像广玉兰宽厚油亮的叶子、洁白大气的花朵，你不急着让所有人看见你，但看见你的人都会记住你。",
+    message: "在这个什么都要求「快」的世界里，你选择按自己的速度生长。这不是慢，是你懂得——真正的好东西，值得从容地绽放。"
+  },
+  lemOneucalyptus: {
+    name: "柠檬桉",
+    icon: "🌿",
+    sub: "独立清冷 · 自有芬芳",
+    tags: ["有自己的节奏", "不随波逐流", "内心强大", "独特", "自由"],
+    desc: "你像一棵柠檬桉。高挑、清冷、有自己的气息。你不喜欢拥挤的人群，也不需要所有人都喜欢你。你在自己的世界里活得很好——有书、有音乐、有风就够了。你不争不抢，但谁都忽略不了你的存在。就像柠檬桉独特的香气，走近了才知道有多特别。你是那种——喜欢的人会非常喜欢，但你也不会为此改变自己的人。",
+    message: "你不必非要合群。这个世界上需要的人——是那些敢于按自己的方式活着的人。你刚好就是。"
+  },
+  goldenrain: {
+    name: "栾树",
+    icon: "🍂",
+    sub: "朴素坚韧 · 愈久愈美",
+    tags: ["朴素却有力量", "有韧性", "耐得住", "默默成长", "值得细品"],
+    desc: "你像一棵栾树。你可能不是第一眼就惊艳的那种人，但时间会让你的好慢慢被看见。你身上有一种踏实的、朴素的生命力——你不靠外表博取关注，你靠的是不断生长的内在。就像栾树春天发芽、夏天开花、秋天挂满金色的果实——你的成长是渐进的，但每一步都不白走。真正懂得欣赏你的人，会愿意陪你走完整条路。",
+    message: "不要因为自己「不够耀眼」而焦虑。栾树的美不在某个瞬间，而在它一年四季都在认真生长的姿态——这也是你的美。"
+  },
+  flamboyant: {
+    name: "凤凰木",
+    icon: "🔥",
+    sub: "热烈自由 · 敢做自己",
+    tags: ["有热情", "敢爱敢恨", "生命力旺盛", "不畏惧", "自由"],
+    desc: "你像一棵凤凰木。你有一种不管不顾的生命力——想做就去做，想爱就去爱。你不在乎「别人会怎么看我」，你只在乎「这是不是我想要的」。你像凤凰木盛开的季节一样热烈而短暂地燃烧，灿烂得让人移不开眼。你不能被驯服，不能被控制——你是自由的，你生来就是要盛开的。",
+    message: "当有人说你「太张扬」「太出格」的时候，记住——凤凰木从不在意路人的眼光。它只负责在夏天轰轰烈烈地开一次，剩下的，是别人的事。"
+  },
+  banyan: {
+    name: "榕树",
+    icon: "🌳",
+    sub: "根系深广 · 温暖庇护",
+    tags: ["温暖包容", "值得信赖", "有担当", "善于倾听", "连接者"],
+    desc: "你像一棵榕树，根系深广，能给很多人带来荫凉和庇护。朋友们喜欢找你倾诉，你总能接住别人的情绪。你不觉得自己做了什么了不起的事，但你身边的人都知道——有你在，很安心。你像独木成林的榕树一样，在你不知道的时候，已经成了很多人的依靠。你天生就有一种让周围人凝聚起来的能力。",
+    message: "你给予别人的温暖，也别忘了留一份给自己。扎根很深的人，更要记得往上看——你值得被看见，而不只是被需要。"
+  },
+  kapok: {
+    name: "木棉",
+    icon: "🌸",
+    sub: "热烈绽放 · 不攀不附",
+    tags: ["有勇气", "敢爱敢恨", "生命力旺盛", "热情", "独立"],
+    desc: "你像一棵木棉，先开花后长叶，在还什么都没有的时候就敢绽放。你有种不管不顾的生命力——想做就去做，想爱就去爱。你不依附任何人，也不屑于和藤蔓纠缠。你站在那里，就是自己的风景。和你站在一起的人，得和你一样高——因为你要的是并肩，不是攀附。就像舒婷写的：我必须是你近旁的一株木棉，作为树的形象和你站在一起。",
+    message: "继续大胆地绽放吧。你不需要等谁来欣赏你——你开花，是因为春天到了，仅此而已。"
+  }
+};
+
+let currentQ = 0;
+let scores = { camphor: 0, magnolia: 0, lemOneucalyptus: 0, goldenrain: 0, flamboyant: 0, banyan: 0, kapok: 0 };
+let selectedAnswers = {};
+
+function renderQuestions() {
+  const container = document.getElementById('questionContainer');
+  let html = '';
+  questions.forEach((q, qi) => {
+    html += `<div class="question-screen" id="qScreen${qi}">`;
+    html += `<div class="question-number">问题 ${qi + 1} / ${questions.length}</div>`;
+    html += `<div class="question-title">${q.q}</div>`;
+    html += `<div class="options" id="options${qi}">`;
+    q.options.forEach((opt, oi) => {
+      html += `<div class="option" id="opt${qi}_${oi}" onclick="selectOption(${qi}, ${oi})">${opt.text}</div>`;
+    });
+    html += `</div>`;
+    html += `<div class="btn-row">`;
+    if (qi > 0) html += `<button class="btn btn-secondary" onclick="prevQuestion(${qi})">上一题</button>`;
+    if (qi < questions.length - 1) html += `<button class="btn btn-primary" id="nextBtn${qi}" onclick="nextQuestion(${qi})" disabled>下一题</button>`;
+    else html += `<button class="btn btn-primary" id="nextBtn${qi}" onclick="showResult()" disabled>查看结果</button>`;
+    html += `</div></div>`;
+  });
+  container.innerHTML = html;
+}
+
+function startQuiz() {
+  document.getElementById('startScreen').style.display = 'none';
+  currentQ = 0;
+  showQuestion(0);
+  updateProgress();
+}
+
+function showQuestion(index) {
+  document.querySelectorAll('.question-screen').forEach(el => el.classList.remove('active'));
+  document.getElementById(`qScreen${index}`).classList.add('active');
+  currentQ = index;
+  updateProgress();
+}
+
+function selectOption(qi, oi) {
+  const opts = document.querySelectorAll(`#options${qi} .option`);
+  opts.forEach(o => o.classList.remove('selected'));
+  document.getElementById(`opt${qi}_${oi}`).classList.add('selected');
+  selectedAnswers[qi] = oi;
+  document.getElementById(`nextBtn${qi}`).disabled = false;
+}
+
+function nextQuestion(qi) {
+  const optIndex = selectedAnswers[qi];
+  const opt = questions[qi].options[optIndex];
+  for (let [tree, pts] of Object.entries(opt.scores)) {
+    scores[tree] += pts;
+  }
+  showQuestion(qi + 1);
+}
+
+function prevQuestion(qi) {
+  showQuestion(qi - 1);
+}
+
+function updateProgress() {
+  const pct = ((currentQ + 1) / questions.length) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${currentQ + 1} / ${questions.length}`;
+}
+
+function getTopTree() {
+  let maxScore = 0;
+  let topTree = 'camphor';
+  for (let [tree, score] of Object.entries(scores)) {
+    if (score > maxScore) { maxScore = score; topTree = tree; }
+  }
+  return topTree;
+}
+
+function showResult() {
+  const qi = questions.length - 1;
+  if (selectedAnswers[qi] !== undefined) {
+    const opt = questions[qi].options[selectedAnswers[qi]];
+    for (let [tree, pts] of Object.entries(opt.scores)) {
+      scores[tree] += pts;
+    }
+  }
+
+  document.querySelectorAll('.question-screen').forEach(el => el.classList.remove('active'));
+  const resultScreen = document.getElementById('resultScreen');
+  resultScreen.classList.add('active');
+  updateProgress();
+
+  const treeKey = getTopTree();
+  const tree = trees[treeKey];
+
+  document.getElementById('resultIcon').textContent = tree.icon;
+  document.getElementById('resultName').textContent = tree.name;
+  document.getElementById('resultSub').textContent = tree.sub;
+
+  const tagsContainer = document.getElementById('resultTags');
+  tagsContainer.innerHTML = tree.tags.map(t => `<span class="result-tag">${t}</span>`).join('');
+
+  document.getElementById('resultDesc').innerHTML = `<div class="label">🌱 你的样子</div><p>${tree.desc}</p>`;
+  document.getElementById('resultMessage').innerHTML = `<div class="label">💚 想对你说</div><p>${tree.message}</p>`;
+}
+
+function shareResult() {
+  const treeKey = getTopTree();
+  const tree = trees[treeKey];
+  const text = `🌳 我测到我是「${tree.name}」——${tree.sub}\n\n${tree.message}\n\n你也来测测你是一棵什么树 👇`;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => alert('✅ 结果已复制，去分享吧！'));
+  } else {
+    prompt('复制这段文字去分享：', text);
+  }
+}
+
+function restartQuiz() {
+  currentQ = 0;
+  scores = { camphor: 0, magnolia: 0, lemOneucalyptus: 0, goldenrain: 0, flamboyant: 0, banyan: 0, kapok: 0 };
+  selectedAnswers = {};
+  document.getElementById('resultScreen').classList.remove('active');
+  document.getElementById('startScreen').style.display = 'block';
+  document.getElementById('progressFill').style.width = '0%';
+  document.getElementById('progressText').textContent = '0 / 7';
+  document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  document.querySelectorAll('.btn-primary[id^="nextBtn"]').forEach(b => b.disabled = true);
+}
+
+renderQuestions();
+</script>
+
+</body>
+</html>
